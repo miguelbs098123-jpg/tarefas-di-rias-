@@ -1,0 +1,6 @@
+{
+  "appId": "com.tarefasdiarias.app",
+  "appName": "Tarefas diárias",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
