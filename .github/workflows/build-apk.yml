@@ -40,11 +40,35 @@ jobs:
           bun install
           bun run build
 
-      - name: Configurar e sincronizar Android (Capacitor)
+      - name: Preparar dist/client e sincronizar Android
         run: |
           mkdir -p dist/client
-          if [ -d "dist" ] && [ ! -f "dist/client/index.html" ] && [ -f "dist/index.html" ]; then
-            cp -rf dist/* dist/client/
+          if [ -d ".output/public" ]; then
+            cp -rf .output/public/* dist/client/ || true
+          fi
+          if [ ! -f "dist/client/index.html" ]; then
+            FOUND_HTML=$(find dist .output -name "index.html" 2>/dev/null | head -n 1)
+            if [ -n "$FOUND_HTML" ]; then
+              cp -rf "$(dirname "$FOUND_HTML")"/* dist/client/
+            else
+              CSS_FILE=$(find dist/client/assets -name "*.css" 2>/dev/null | head -n 1 | xargs -r basename)
+              JS_FILE=$(find dist/client/assets -name "main-*.js" -o -name "client-*.js" -o -name "index-*.js" 2>/dev/null | head -n 1 | xargs -r basename)
+              cat <<EOF > dist/client/index.html
+          <!DOCTYPE html>
+          <html lang="pt-BR">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+            <title>Tarefas diárias</title>
+            ${CSS_FILE:+<link rel="stylesheet" href="./assets/$CSS_FILE" />}
+          </head>
+          <body>
+            <div id="root"></div>
+            ${JS_FILE:+<script type="module" src="./assets/$JS_FILE"></script>}
+          </body>
+          </html>
+          EOF
+            fi
           fi
           if [ ! -d "android" ]; then
             bunx cap add android
